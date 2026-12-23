@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candy Cane Lab</title>
+<meta name="description" content="A Christmas draw-to-solve physics game with 20 levels.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3a3d">
+<meta name="apple-mobile-web-app-title" content="Candy Cane Lab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* A painted winter night: pine ground, snow white, candy red. Same in both themes, because it is always Christmas Eve here. */
+:root{color-scheme:dark;--pine:#0d3a3d;--deep:#082628;--snow:#fff8ee;--red:#d92b3a;--gold:#ffc94d;--ink:#0b2324}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pine);color:var(--snow);font:500 17px/1.45 "Baloo 2",ui-rounded,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2,b{font-weight:800}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;min-width:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.go{background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:8px 22px;box-shadow:0 4px 0 #8f1622}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1622}
+.alt{background:#fff;color:var(--ink);font-weight:700;border-radius:14px;padding:8px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+<style>
+#hero{position:relative;height:clamp(300px,46vh,460px);overflow:hidden}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%}
+#hero h1{position:absolute;left:0;right:0;top:clamp(14px,3vh,34px);text-align:center;font-size:clamp(38px,8vw,64px);line-height:1;color:#fff;text-shadow:0 3px 0 rgba(8,38,40,.55)}
+#hero p{position:absolute;left:16px;right:16px;top:clamp(62px,calc(3vh + 8vw),112px);text-align:center;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(8,38,40,.8)}
+#who{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:-84px auto 0;padding:0 16px}
+#who button:not(.ren){background:#c9d6d2;color:var(--ink);border-radius:20px;padding:14px 16px;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;box-shadow:0 5px 0 rgba(8,38,40,.45)}
+#who button:not(.ren)[aria-pressed=true]{background:#fff;box-shadow:0 0 0 4px var(--gold),0 8px 0 4px rgba(8,38,40,.45)}
+#who svg{grid-row:span 3;width:clamp(44px,11vw,76px);height:auto}
+#who b{font-size:22px;line-height:1.1;overflow-wrap:anywhere}#who .cash{font-size:clamp(26px,6vw,38px);font-weight:800;line-height:1.05;color:#b51f2d}
+#who small{font-size:14px;line-height:1.25}
+#who .ren{justify-self:center;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0 12px;margin-top:-4px}
+#nick{border:0;border-radius:24px;background:var(--snow);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px))}#nick::backdrop{background:rgba(8,38,40,.7)}
+#nick h2{font-size:24px;line-height:1.15}#nicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+#nicks button{background:#fff;border:2px solid #d9cfbd;border-radius:12px;font-weight:700;font-size:16px;padding:0 4px}#nicks [aria-pressed=true]{background:var(--gold);border-color:#c98d12}#nicks :disabled{opacity:.4;cursor:not-allowed}
+#nickf{display:flex;gap:8px;flex-wrap:wrap}#nickin{flex:1 1 150px;font:inherit;font-size:16px;min-height:44px;border:2px solid #b8ab93;border-radius:12px;padding:4px 12px;background:#fff;color:var(--ink)}#nicke{color:#b51f2d;font-size:15px;min-height:22px}
+#play1{display:block;margin:8px auto 26px;font-size:20px;padding:10px 30px}
+</style>
+<div id="hero"><canvas id="pano" aria-hidden="true"></canvas><h1>Candy Cane Lab</h1><p>Draw it, drop it, solve it.</p></div>
+<div id="who" role="group" aria-label="Who is playing?"></div>
+<button class="go" id="play1"></button>
+<dialog id="nick" aria-labelledby="nickt"><h2 id="nickt"></h2><div id="nicks"></div><form id="nickf"><input id="nickin" maxlength="12" autocomplete="off" aria-label="Your own nickname" placeholder="Or type your own"><button class="go">Use it</button></form><p id="nicke" role="alert"></p><button class="alt" id="nickx" style="background:#e9e0d0">Cancel</button></dialog>
+<style>
+.city{padding:18px max(16px,calc(50vw - 480px)) 24px}
+.city h2{font-size:28px;line-height:1.1;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.city h2 span{font-size:17px;font-weight:700;opacity:.85}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 8px;margin-top:14px}
+@media(min-width:680px){.lv{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.lv button{display:grid;justify-items:center;gap:2px;font-size:14px;line-height:1.15;font-weight:700;padding:4px 2px;align-content:start}
+.lv i{font-style:normal;position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;margin-top:9px;font-size:26px;font-weight:800;background:#fff;color:var(--ink);box-shadow:inset -6px -7px 0 rgba(0,0,0,.13)}
+.lv i::before{content:"";position:absolute;top:-8px;width:16px;height:10px;border-radius:4px 4px 0 0;background:var(--gold)}
+.lv .done i{background:var(--red);color:#fff}
+.lv .next i{box-shadow:0 0 0 4px var(--gold),inset -6px -7px 0 rgba(0,0,0,.13)}
+.lv [disabled]{cursor:not-allowed}.lv [disabled] i{background:rgba(255,255,255,.28);color:rgba(255,255,255,.9)}
+.lv em{font-style:normal;font-size:16px;font-weight:800}
+.stars{letter-spacing:1px;font-size:15px;line-height:1;min-height:15px}
+#note{padding:16px;text-align:center;font-size:15px;background:var(--deep)}
+</style>
+<div id="cities"></div>
+<p id="note"></p>
+</main>
+
+<section id="game" hidden aria-label="Level">
+<style>
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--deep)}
+#bar{display:flex;align-items:center;gap:6px;padding:6px 10px}
+#bar h2{flex:1;font-size:19px;line-height:1.1}#bar h2 small{display:block;font-size:14px;font-weight:500;opacity:.9}
+#bar button{background:#ffffff1f;border-radius:12px;padding:0 12px;font-weight:700;font-size:15px}
+#stage{position:relative;display:grid;place-items:center;overflow:hidden}
+#cv{display:block;touch-action:none;border-radius:12px;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#foot{padding:8px 14px 12px;display:grid;gap:6px;max-width:900px;width:100%;margin:0 auto}
+#goal{font-size:18px;line-height:1.25;font-weight:700}
+#hint{color:var(--gold);line-height:1.3}
+#meters{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:15px}
+#inkbar{flex:1 1 120px;height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}
+#inkbar div{height:100%;width:100%;background:repeating-linear-gradient(115deg,#fff 0 9px,var(--red) 9px 18px)}
+#pop{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,38,40,.5);padding:10px}
+#pop>div{background:var(--snow);color:var(--ink);border-radius:24px;padding:16px 22px;text-align:center;display:grid;gap:4px;justify-items:center;max-width:400px;animation:up .3s}
+@keyframes up{from{transform:scale(.8);opacity:0}}
+#pop h2{font-size:26px;line-height:1.1}#pop .big{font-size:48px;font-weight:800;line-height:1;color:#b51f2d}
+#pop .stars{font-size:34px;color:#d08a00}#pop p{font-size:15px;line-height:1.3}
+#pop nav{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center}#pop .alt{background:#e9e0d0}
+@media(max-height:520px) and (min-aspect-ratio:5/4){#game{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 230px}#stage{grid-row:1/3}#bar{grid-column:2;grid-row:1;flex-wrap:wrap}#bar h2{flex:1 0 100%;order:-1}#foot{grid-column:2;align-content:start;overflow:auto}#goal{font-size:16px}}
+@media(max-width:480px){#bar{flex-wrap:wrap}#bar h2{flex:1 0 100%;order:1;padding:0 4px}#back{margin-right:auto}}
+</style>
+<div id="bar"><button id="back">Map</button><h2 id="ttl"></h2><button id="hintb">Hint</button><button id="snd" aria-pressed="true">Sound on</button><button id="re">Restart</button></div>
+<div id="stage"><canvas id="cv" width="800" height="600" aria-label="Drawing area. Draw with a finger or mouse."></canvas><div id="pop" hidden></div></div>
+<div id="foot"><p id="goal"></p><p id="hint" hidden></p><div id="meters"><span id="left"></span><div id="inkbar" role="img" aria-label="Ink left"><div></div></div><span id="targets"></span></div></div>
+</section>
+
+<script src="planck.min.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), E = makeEngine(planck), LV = E.levels, A = Art(E);
+const money = c => '$' + (c / 100).toFixed(2);
+const PL = [{ id: 'p1', name: 'Comet', c: '#1f8a8a', c2: '#0f5a5f' }, { id: 'p2', name: 'Rocket', c: '#e0662f', c2: '#a63f14' }];
+const CITY = { Seattle: ['Snow on the Sound', '#1d5c6b'], Chennai: ['சென்னை', '#b8432f'], Japan: ['日本', '#4b3d86'], Everywhere: ['Christmas Eve flight', '#14224d'] };
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- nicknames: chosen on this device, never stored in the code ---------- */
+const NICKS = ['Comet', 'Rocket', 'Dasher', 'Turbo', 'Snowball', 'Yeti', 'Ninja', 'Tiger', 'Orca', 'Mochi', 'Idli', 'Captain'];
+const esc = t => t.replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+const clean = t => String(t).replace(/\s+/g, ' ').trim().slice(0, 12);
+for (const p of PL) { const n = clean(ls.get('ccl-nick-' + p.id) || ''); if (n) p.name = n; }
+function pickNick(p) {
+  const other = PL.find(q => q !== p).name.toLowerCase(), d = $('nick');
+  $('nickt').textContent = `New nickname for ${p.name}`; $('nickin').value = ''; $('nicke').textContent = '';
+  $('nicks').innerHTML = NICKS.map(n => `<button type="button" ${n.toLowerCase() === other ? 'disabled' : ''} aria-pressed="${n === p.name}">${n}</button>`).join('');
+  const set = v => {
+    const n = clean(v);
+    if (!n) return $('nicke').textContent = 'Type a nickname, or tap one above.';
+    if (n.toLowerCase() === other) return $('nicke').textContent = 'The other player already has that one.';
+    p.name = n; ls.set('ccl-nick-' + p.id, n); d.close(); home(); $('n-' + p.id).focus();
+  };
+  $('nicks').querySelectorAll('button').forEach(b => b.onclick = () => set(b.textContent));
+  $('nickf').onsubmit = e => { e.preventDefault(); set($('nickin').value); };
+  d.showModal();
+}
+
+/* ---------- progress: one record per player, best result per level ---------- */
+const prog = { p1: ls.get('ccl-p1') || {}, p2: ls.get('ccl-p2') || {} };
+const merge = (a, b) => {
+  const o = {};
+  for (const l of LV) { const x = a?.[l.n], y = b?.[l.n]; if (x || y) o[l.n] = x && y ? { stars: Math.max(x.stars, y.stars), ink: Math.min(x.ink, y.ink), time: Math.min(x.time, y.time) } : { ...(x || y) }; }
+  return o;
+};
+let db = null, me = ls.get('ccl-me') === 'p2' ? 'p2' : 'p1', cloud = 'wait';
+const chain = { p1: Promise.resolve(), p2: Promise.resolve() };
+function save(who) {
+  ls.set('ccl-' + who, prog[who]);
+  if (!db) return;
+  chain[who] = chain[who].then(async () => {
+    const ref = db.doc('progress/' + who), snap = await ref.get();
+    if (snap.metadata?.fromCache) throw new Error('offline');
+    const old = snap.exists ? snap.data().levels : {}, all = merge(old, prog[who]);
+    if (JSON.stringify(all) !== JSON.stringify(merge(old, {}))) await ref.set({ name: who, levels: all });
+    prog[who] = merge(prog[who], all); cloud = 'ok'; note();
+  }).catch(() => { cloud = 'fail'; note(); setTimeout(() => save(who), 30000); });
+}
+async function connect() {
+  try { db = await window.claude?.use?.('db') || null; } catch { db = null; }
+  if (!db) { cloud = 'fail'; note(); return; }
+  for (const p of PL) {
+    save(p.id);
+    try { db.doc('progress/' + p.id).onSnapshot(s => { if (s.exists) { prog[p.id] = merge(prog[p.id], s.data().levels); ls.set('ccl-' + p.id, prog[p.id]); if (!$('home').hidden) home(); } }, () => {}); } catch {}
+  }
+}
+const note = () => { $('note').textContent = { wait: 'Loading saved progress…', ok: 'Progress is saved for both players on every device that opens this page.', fail: 'Progress is saved in this browser, on this device.' }[cloud]; };
+const earned = who => LV.reduce((t, l) => t + (prog[who][l.n] ? l.cents : 0), 0);
+const solved = who => LV.filter(l => prog[who][l.n]).length;
+const stars = who => LV.reduce((t, l) => t + (prog[who][l.n]?.stars || 0), 0);
+const open = n => n === 1 || !!prog[me][n - 1] || !!prog[me][n];
+const nextUp = () => LV.find(l => !prog[me][l.n])?.n || 20;
+const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+/* ---------- home ---------- */
+function home() {
+  $('who').innerHTML = PL.map(p => `<button id="p-${p.id}" aria-pressed="${p.id === me}"><svg viewBox="0 0 60 78" aria-hidden="true"><path d="M14 12h30v32c0 5 3 7 7 11 7 7 2 20-9 20-6 0-9-2-14-7L17 57c-3-3-3-6-3-11z" fill="${p.c}"/><path d="M14 46h30c0 4 3 7 7 10l-9 19c-6 0-9-2-14-7L17 57c-3-3-3-6-3-11z" fill="${p.c2}" opacity=".45"/><rect x="9" y="4" width="40" height="15" rx="7" fill="#fff" stroke="#d9cfbd"/><path d="M20 28l3 5 6 1-4 4 1 6-6-3-5 3 1-6-4-4 6-1z" fill="#ffc94d"/></svg><b>${esc(p.name)}</b><span class="cash">${money(earned(p.id))}</span><small>${solved(p.id)} of 20 solved<br>${stars(p.id)} of 60 stars</small></button>`).join('') + PL.map(p => `<button class="ren" id="n-${p.id}" aria-label="Change nickname for ${esc(p.name)}">Change nickname</button>`).join('');
+  for (const p of PL) $('p-' + p.id).onclick = () => { me = p.id; ls.set('ccl-me', me); home(); $('p-' + me).focus(); };
+  for (const p of PL) $('n-' + p.id).onclick = () => pickNick(p);
+  const n = nextUp(), nm = PL.find(p => p.id === me).name;
+  $('play1').textContent = solved(me) === 20 ? `${nm}: replay the finale` : `${nm}: play level ${n}`;
+  $('play1').onclick = () => play(n);
+  $('cities').innerHTML = Object.keys(CITY).map(c => `<section class="city" style="background:${CITY[c][1]}"><h2>${c}<span>${CITY[c][0]}</span></h2><div class="lv">${LV.filter(l => l.city === c).map(l => {
+    const d = prog[me][l.n], o = open(l.n);
+    return `<button data-n="${l.n}" class="${d ? 'done' : l.n === n ? 'next' : ''}" ${o ? '' : 'disabled'} aria-label="Level ${l.n}, ${l.name}, ${money(l.cents)}${d ? ', solved' : o ? '' : ', locked'}"><i>${l.n}</i><em>${money(l.cents)}</em><span class="stars">${d ? starTxt(d.stars) : ''}</span><span>${l.name}</span></button>`;
+  }).join('')}</div></section>`).join('');
+  document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => play(+b.dataset.n));
+  note();
+}
+const pano = () => { const c = $('pano'), r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (r.width) { c.width = r.width * d; c.height = r.height * d; A.pano(c); } };
+
+/* ---------- sound ---------- */
+let ac = null, sound = ls.get('ccl-snd') !== false;
+function tone(f, at = 0, len = .25, v = .12, type = 'triangle') {
+  if (!sound) return;
+  try {
+    ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+  } catch {}
+}
+const sfx = { pop: () => tone(330, 0, .1), win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .1, .6, .1)), lose: () => { tone(220, 0, .25); tone(165, .15, .4); } };
+const sndTxt = () => { $('snd').textContent = sound ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', sound); };
+
+/* ---------- playing a level ---------- */
+let g = null, lv = null, raf = 0, last = 0, acc = 0, done = false, bits = [];
+const cv = $('cv');
+function play(n) {
+  lv = LV[n - 1]; $('home').hidden = true; $('game').hidden = false; scrollTo(0, 0);
+  $('ttl').innerHTML = `${n}. ${lv.name}<small>${esc(PL.find(p => p.id === me).name)} plays for ${money(lv.cents)}</small>`;
+  $('goal').textContent = lv.goal; $('hint').hidden = true; $('hint').textContent = lv.hint;
+  $('targets').textContent = `Bonus stars: ink ${lv.par[0]} or less, ${lv.par[1]} seconds or less`;
+  reset(); fit();
+  cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame);
+}
+function reset() { g = E.start(lv); done = false; acc = 0; bits = []; $('pop').hidden = true; meters(); }
+function fit() {
+  if ($('game').hidden) return;
+  cv.style.width = '0px'; cv.style.height = '0px';
+  const s = $('stage').getBoundingClientRect(), w = Math.min(s.width - 12, (s.height - 4) * 4 / 3), d = Math.min(2, devicePixelRatio || 1);
+  cv.style.width = w + 'px'; cv.style.height = w * .75 + 'px';
+  const W = Math.round(w * d); if (cv.width !== W) { cv.width = W; cv.height = Math.round(W * .75); }
+}
+function meters() {
+  const live = g.stroke ? g.strokeInk : 0, left = Math.max(0, g.inkLeft() - live), n = lv.max - g.shapes.length;
+  $('left').textContent = `${n} ${n === 1 ? 'shape' : 'shapes'} left`;
+  $('inkbar').firstElementChild.style.width = left / lv.ink * 100 + '%';
+  $('inkbar').title = `Ink used: ${(g.inkUsed + live).toFixed(1)}`;
+}
+function frame(t) {
+  raf = requestAnimationFrame(frame);
+  const dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t; acc += dt;
+  while (acc >= E.STEP) { acc -= E.STEP; g.step(); if (g.state === 'won' || g.state === 'lost') { acc = 0; break; } }
+  if (!done && g.state === 'won') { done = true; win(); }
+  if (!done && g.state === 'lost') { done = true; sfx.lose(); popup(`<h2>So close!</h2><p>Draw it a little differently and go again.</p><nav><button class="go" id="k1">Try again</button></nav>`); $('k1').onclick = reset; $('k1').focus(); }
+  A.draw(cv, g, t / 1000, bits, dt);
+}
+const popup = h => { $('pop').innerHTML = `<div role="dialog" aria-live="polite">${h}</div>`; $('pop').hidden = false; };
+function win() {
+  g.stroke = null; const p = prog[me], first = !p[lv.n], ink = +g.inkUsed.toFixed(1), time = +g.t.toFixed(1);
+  const okI = ink <= lv.par[0], okT = time <= lv.par[1], st = 1 + okI + okT;
+  p[lv.n] = merge({ [lv.n]: { stars: st, ink, time } }, { [lv.n]: p[lv.n] })[lv.n]; save(me); sfx.win();
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) bits = A.confetti();
+  const all = first && solved(me) === 20, nm = esc(PL.find(q => q.id === me).name);
+  popup(`<h2>${all ? nm + ' solved all 20!' : 'Solved!'}</h2><div class="big">${first ? '+' + money(lv.cents) : 'Again!'}</div><div class="stars" aria-label="${st} of 3 stars">${starTxt(st)}</div><p>Ink ${ink} (star at ${lv.par[0]}), time ${time} s (star at ${lv.par[1]})<br><b>${nm} has ${money(earned(me))}</b>${first ? '' : ', this level already paid'}</p><nav>${lv.n < 20 ? '<button class="go" id="k1">Next level</button>' : '<button class="go" id="k1">Back to map</button>'}<button class="alt" id="k2">Replay</button></nav>`);
+  $('k1').onclick = lv.n < 20 ? () => play(lv.n + 1) : toMap; $('k2').onclick = reset; $('k1').focus({ preventScroll: true });
+}
+function toMap() { cancelAnimationFrame(raf); $('game').hidden = true; $('home').hidden = false; home(); pano(); scrollTo(0, 0); }
+
+const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * E.W, E.H - (e.clientY - r.top) / r.height * E.H]; };
+let pid = null;
+cv.addEventListener('pointerdown', e => {
+  if (pid !== null || done) return; e.preventDefault();
+  if (g.begin(...at(e))) { pid = e.pointerId; cv.setPointerCapture(pid); } else A.nope(at(e));
+});
+cv.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const c = e.getCoalescedEvents?.() || []; for (const q of c.length ? c : [e]) g.extend(...at(q)); meters(); });
+const lift = e => { if (e.pointerId !== pid) return; pid = null; if (!done && g.stroke && g.end()) sfx.pop(); meters(); };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+$('nickx').onclick = () => $('nick').close(); $('back').onclick = toMap; $('re').onclick = reset; $('hintb').onclick = () => { $('hint').hidden = !$('hint').hidden; fit(); };
+$('snd').onclick = () => { sound = !sound; ls.set('ccl-snd', sound); sndTxt(); sfx.pop(); };
+addEventListener('keydown', e => { if ($('game').hidden) return; if (e.key === 'r' && !e.metaKey && !e.ctrlKey) reset(); if (e.key === 'Escape') toMap(); });
+const ro = new ResizeObserver(() => { fit(); pano(); }); ro.observe(document.body); ro.observe($('stage'));
+
+const boot = d => { sndTxt(); if (d?.me) me = d.me; home(); pano(); if (d?.n) play(d.n); connect(); };
+window.claude?.hot?.snapshot?.(() => ({ me, n: $('game').hidden ? 0 : lv.n }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
