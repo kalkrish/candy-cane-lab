@@ -41,15 +41,27 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #who b{font-size:22px;line-height:1.1;overflow-wrap:anywhere}#who .cash{font-size:clamp(26px,6vw,38px);font-weight:800;line-height:1.05;color:#b51f2d}
 #who small{font-size:14px;line-height:1.25}
 #who .ren{justify-self:center;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0 12px;margin-top:-4px}
-#nick{border:0;border-radius:24px;background:var(--snow);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px))}#nick::backdrop{background:rgba(8,38,40,.7)}
+#lvl{max-width:460px;margin:0 auto;padding:0 16px;text-align:center}
+#seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--deep);border-radius:16px;padding:4px;gap:4px}
+#seg button{border-radius:12px;font-weight:700}#seg [aria-checked=true]{background:#fff;color:var(--ink)}
+#lvlt{font-size:15px;line-height:1.35;margin:6px 0 2px;min-height:41px}
+#acts{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 16px;margin:10px 0 26px}#acts .go{margin:0}
+#how,#nick{border:0;border-radius:24px;background:var(--snow);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 24px))}#how{border-radius:24px;background:var(--snow);color:var(--ink);padding:20px;width:min(460px,calc(100vw - 24px))}#how h2{font-size:26px;line-height:1.1}#how ol{margin:12px 0 16px;padding:0;list-style:none;display:grid;gap:12px}#how li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;line-height:1.3}#how li svg{width:84px;border-radius:12px;background:#1d5c6b}#how li b{display:block;font-size:18px}
+#how::backdrop,#nick::backdrop{background:rgba(8,38,40,.7)}
 #nick h2{font-size:24px;line-height:1.15}#nicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 #nicks button{background:#fff;border:2px solid #d9cfbd;border-radius:12px;font-weight:700;font-size:16px;padding:0 4px}#nicks [aria-pressed=true]{background:var(--gold);border-color:#c98d12}#nicks :disabled{opacity:.4;cursor:not-allowed}
 #nickf{display:flex;gap:8px;flex-wrap:wrap}#nickin{flex:1 1 150px;font:inherit;font-size:16px;min-height:44px;border:2px solid #b8ab93;border-radius:12px;padding:4px 12px;background:#fff;color:var(--ink)}#nicke{color:#b51f2d;font-size:15px;min-height:22px}
-#play1{display:block;margin:8px auto 26px;font-size:20px;padding:10px 30px}
+#play1{font-size:20px;padding:10px 30px}
 </style>
 <div id="hero"><canvas id="pano" aria-hidden="true"></canvas><h1>Candy Cane Lab</h1><p>Draw it, drop it, solve it.</p></div>
 <div id="who" role="group" aria-label="Who is playing?"></div>
-<button class="go" id="play1"></button>
+<div id="lvl"><div id="seg" role="radiogroup" aria-label="Difficulty"></div><p id="lvlt" aria-live="polite"></p></div>
+<div id="acts"><button class="go" id="play1"></button><button class="alt" id="howb">How to play</button></div>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">How to play</h2><ol>
+<li><svg viewBox="0 0 84 60" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#d92b3a"/><circle cx="24" cy="24" r="15" fill="none" stroke="#ffd45e" stroke-width="3"/><path d="M42 27q10 2 15 12" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="4 4"/><circle cx="63" cy="47" r="9" fill="none" stroke="#7dffb8" stroke-width="3"/></svg><div><b>Look at the circles</b>Yellow is what you need to move. Green is where it has to go.</div></li>
+<li><svg viewBox="0 0 84 60" aria-hidden="true"><path d="M14 42L58 16" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M14 42L58 16" stroke="#d92b3a" stroke-width="8" stroke-dasharray="7 7"/><path d="M58 16l3 24 6-5 6 10 5-3-6-10 8-1z" fill="#ffe2c2" stroke="#0b2324" stroke-width="1.5"/></svg><div><b>Draw anything with your finger</b>A line, a hook, a ramp, a box. You choose the shape.</div></li>
+<li><svg viewBox="0 0 84 60" aria-hidden="true"><path d="M20 14h40" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><path d="M40 22v14m-6-6l6 7 6-7" stroke="#ffd45e" stroke-width="3" fill="none"/><path d="M20 46h40" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M20 46h40" stroke="#d92b3a" stroke-width="8" stroke-dasharray="7 7"/></svg><div><b>Let go and it falls</b>Your drawing turns solid and heavy. Use it to push, block, catch or build a bridge.</div></li></ol>
+<button class="go" id="howx">Got it</button></dialog>
 <dialog id="nick" aria-labelledby="nickt"><h2 id="nickt"></h2><div id="nicks"></div><form id="nickf"><input id="nickin" maxlength="12" autocomplete="off" aria-label="Your own nickname" placeholder="Or type your own"><button class="go">Use it</button></form><p id="nicke" role="alert"></p><button class="alt" id="nickx" style="background:#e9e0d0">Cancel</button></dialog>
 <style>
 .city{padding:18px max(16px,calc(50vw - 480px)) 24px}
@@ -73,14 +85,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 <section id="game" hidden aria-label="Level">
 <style>
-#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--deep)}
+#game{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--deep)}
 #bar{display:flex;align-items:center;gap:6px;padding:6px 10px}
 #bar h2{flex:1;font-size:19px;line-height:1.1}#bar h2 small{display:block;font-size:14px;font-weight:500;opacity:.9}
 #bar button{background:#ffffff1f;border-radius:12px;padding:0 12px;font-weight:700;font-size:15px}
 #stage{position:relative;display:grid;place-items:center;overflow:hidden}
 #cv{display:block;touch-action:none;border-radius:12px;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #foot{padding:8px 14px 12px;display:grid;gap:6px;max-width:900px;width:100%;margin:0 auto}
-#goal{font-size:18px;line-height:1.25;font-weight:700}
+#top{padding:4px 14px 8px;max-width:900px;width:100%;margin:0 auto}
+#goal{font-size:19px;line-height:1.25;font-weight:700;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px}#goal b{color:#b51f2d}
+#say{position:absolute;left:50%;transform:translateX(-50%);max-width:94%;background:rgba(8,38,40,.9);color:#fff;border-radius:999px;padding:3px 16px;font-size:16px;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap}#say.warn{background:var(--red)}
+#inkbar{position:relative}#inkbar u{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);box-shadow:0 0 0 1px var(--ink)}
 #hint{color:var(--gold);line-height:1.3}
 #meters{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:15px}
 #inkbar{flex:1 1 120px;height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}
@@ -91,16 +106,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #pop h2{font-size:26px;line-height:1.1}#pop .big{font-size:48px;font-weight:800;line-height:1;color:#b51f2d}
 #pop .stars{font-size:34px;color:#d08a00}#pop p{font-size:15px;line-height:1.3}
 #pop nav{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center}#pop .alt{background:#e9e0d0}
-@media(max-height:520px) and (min-aspect-ratio:5/4){#game{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 230px}#stage{grid-row:1/3}#bar{grid-column:2;grid-row:1;flex-wrap:wrap}#bar h2{flex:1 0 100%;order:-1}#foot{grid-column:2;align-content:start;overflow:auto}#goal{font-size:16px}}
+@media(max-height:520px) and (min-aspect-ratio:5/4){#game{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 250px}#stage{grid-column:1;grid-row:1/4}#top{grid-column:2;grid-row:2;padding:0 10px 4px}#bar{grid-column:2;grid-row:1;flex-wrap:wrap}#bar h2{flex:1 0 100%;order:-1}#foot{grid-column:2;grid-row:3;align-content:start;overflow:auto;padding:4px 14px;font-size:14px}#goal{font-size:15px;padding:5px 10px}#bar button{min-height:40px;padding:0 9px}#hint{font-size:15px}}
 @media(max-width:480px){#bar{flex-wrap:wrap}#bar h2{flex:1 0 100%;order:1;padding:0 4px}#back{margin-right:auto}}
 </style>
 <div id="bar"><button id="back">Map</button><h2 id="ttl"></h2><button id="hintb">Hint</button><button id="snd" aria-pressed="true">Sound on</button><button id="re">Restart</button></div>
-<div id="stage"><canvas id="cv" width="800" height="600" aria-label="Drawing area. Draw with a finger or mouse."></canvas><div id="pop" hidden></div></div>
-<div id="foot"><p id="goal"></p><p id="hint" hidden></p><div id="meters"><span id="left"></span><div id="inkbar" role="img" aria-label="Ink left"><div></div></div><span id="targets"></span></div></div>
+<div id="top"><p id="goal"></p></div>
+<div id="stage"><canvas id="cv" width="800" height="600" aria-label="Drawing area. Draw with a finger or mouse."></canvas><div id="say" role="status"></div><div id="pop" hidden></div></div>
+<div id="foot"><p id="hint" hidden></p><div id="meters"><span id="left"></span><span>Ink</span><div id="inkbar" role="img" aria-label="Ink left"><div></div><u></u></div><span id="targets"></span></div></div>
 </section>
 
 <script src="planck.min.js"></script>
 <script src="engine.js"></script>
+<script src="guides.js"></script>
 <script src="art.js"></script>
 <script>
 {
@@ -134,7 +151,7 @@ function pickNick(p) {
 const prog = { p1: ls.get('ccl-p1') || {}, p2: ls.get('ccl-p2') || {} };
 const merge = (a, b) => {
   const o = {};
-  for (const l of LV) { const x = a?.[l.n], y = b?.[l.n]; if (x || y) o[l.n] = x && y ? { stars: Math.max(x.stars, y.stars), ink: Math.min(x.ink, y.ink), time: Math.min(x.time, y.time) } : { ...(x || y) }; }
+  for (const l of LV) { const x = a?.[l.n], y = b?.[l.n]; if (x || y) o[l.n] = x && y ? { stars: Math.max(x.stars, y.stars), ink: Math.min(x.ink, y.ink), time: Math.min(x.time, y.time), d: Math.max(x.d || 2, y.d || 2) } : { ...(x || y), d: (x || y).d || 2 }; }
   return o;
 };
 let db = null, me = ls.get('ccl-me') === 'p2' ? 'p2' : 'p1', cloud = 'wait';
@@ -166,6 +183,12 @@ const open = n => n === 1 || !!prog[me][n - 1] || !!prog[me][n];
 const nextUp = () => LV.find(l => !prog[me][l.n])?.n || 20;
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
+/* ---------- difficulty, remembered per player ---------- */
+const DIFF = { 1: ['Easy', 'More ink, two spare shapes, and hints that show where to draw.'], 2: ['Medium', 'The normal game, with a written hint on every level.'], 3: ['Hard', 'Just enough ink, no spare shapes, longer holds and no hints.'] };
+const diff = { p1: ls.get('ccl-diff-p1') || 2, p2: ls.get('ccl-diff-p2') || 2 };
+const setDiff = d => { diff[me] = d; ls.set('ccl-diff-' + me, d); };
+const tries = {};
+
 /* ---------- home ---------- */
 function home() {
   $('who').innerHTML = PL.map(p => `<button id="p-${p.id}" aria-pressed="${p.id === me}"><svg viewBox="0 0 60 78" aria-hidden="true"><path d="M14 12h30v32c0 5 3 7 7 11 7 7 2 20-9 20-6 0-9-2-14-7L17 57c-3-3-3-6-3-11z" fill="${p.c}"/><path d="M14 46h30c0 4 3 7 7 10l-9 19c-6 0-9-2-14-7L17 57c-3-3-3-6-3-11z" fill="${p.c2}" opacity=".45"/><rect x="9" y="4" width="40" height="15" rx="7" fill="#fff" stroke="#d9cfbd"/><path d="M20 28l3 5 6 1-4 4 1 6-6-3-5 3 1-6-4-4 6-1z" fill="#ffc94d"/></svg><b>${esc(p.name)}</b><span class="cash">${money(earned(p.id))}</span><small>${solved(p.id)} of 20 solved<br>${stars(p.id)} of 60 stars</small></button>`).join('') + PL.map(p => `<button class="ren" id="n-${p.id}" aria-label="Change nickname for ${esc(p.name)}">Change nickname</button>`).join('');
@@ -173,10 +196,13 @@ function home() {
   for (const p of PL) $('n-' + p.id).onclick = () => pickNick(p);
   const n = nextUp(), nm = PL.find(p => p.id === me).name;
   $('play1').textContent = solved(me) === 20 ? `${nm}: replay the finale` : `${nm}: play level ${n}`;
+  $('seg').innerHTML = [1, 2, 3].map(d => `<button role="radio" id="d-${d}" aria-checked="${diff[me] === d}">${DIFF[d][0]}</button>`).join('');
+  for (const d of [1, 2, 3]) $('d-' + d).onclick = () => { setDiff(d); home(); $('d-' + d).focus(); };
+  $('lvlt').textContent = DIFF[diff[me]][1];
   $('play1').onclick = () => play(n);
   $('cities').innerHTML = Object.keys(CITY).map(c => `<section class="city" style="background:${CITY[c][1]}"><h2>${c}<span>${CITY[c][0]}</span></h2><div class="lv">${LV.filter(l => l.city === c).map(l => {
     const d = prog[me][l.n], o = open(l.n);
-    return `<button data-n="${l.n}" class="${d ? 'done' : l.n === n ? 'next' : ''}" ${o ? '' : 'disabled'} aria-label="Level ${l.n}, ${l.name}, ${money(l.cents)}${d ? ', solved' : o ? '' : ', locked'}"><i>${l.n}</i><em>${money(l.cents)}</em><span class="stars">${d ? starTxt(d.stars) : ''}</span><span>${l.name}</span></button>`;
+    return `<button data-n="${l.n}" class="${d ? 'done' : l.n === n ? 'next' : ''}" ${o ? '' : 'disabled'} aria-label="Level ${l.n}, ${l.name}, ${money(l.cents)}${d ? ', solved' : o ? '' : ', locked'}"><i>${l.n}</i><em>${money(l.cents)}</em><span class="stars">${d ? starTxt(d.stars) : ''}</span>${d ? `<span>${DIFF[d.d || 2][0]}</span>` : ''}<span>${l.name}</span></button>`;
   }).join('')}</div></section>`).join('');
   document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => play(+b.dataset.n));
   note();
@@ -198,28 +224,31 @@ const sfx = { pop: () => tone(330, 0, .1), win: () => [523, 659, 784, 1047, 1319
 const sndTxt = () => { $('snd').textContent = sound ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', sound); };
 
 /* ---------- playing a level ---------- */
-let g = null, lv = null, raf = 0, last = 0, acc = 0, done = false, bits = [];
+let pid = null; // the finger that is drawing
+let g = null, lv = null, raf = 0, last = 0, acc = 0, done = false, bits = [], hinted = false, said = '';
 const cv = $('cv');
 function play(n) {
   lv = LV[n - 1]; $('home').hidden = true; $('game').hidden = false; scrollTo(0, 0);
-  $('ttl').innerHTML = `${n}. ${lv.name}<small>${esc(PL.find(p => p.id === me).name)} plays for ${money(lv.cents)}</small>`;
-  $('goal').textContent = lv.goal; $('hint').hidden = true; $('hint').textContent = lv.hint;
-  $('targets').textContent = `Bonus stars: ink ${lv.par[0]} or less, ${lv.par[1]} seconds or less`;
+  $('ttl').innerHTML = `${n}. ${lv.name}<small>${esc(PL.find(p => p.id === me).name)} plays for ${money(lv.cents)}, ${DIFF[diff[me]][0].toLowerCase()}</small>`;
+  const hold = E.tune(lv, diff[me]).hold;
+  $('goal').innerHTML = '<b>Goal:</b> ' + esc(lv.goal.replace(/for \d+ seconds/, `for ${+hold.toFixed(1)} seconds`)); $('hint').hidden = true; $('hint').textContent = lv.hint; $('hintb').hidden = diff[me] === 3; hinted = false;
+  $('targets').textContent = `Bonus stars: keep ink past the gold mark, finish in ${lv.par[1]} seconds`;
   reset(); fit();
   cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame);
 }
-function reset() { g = E.start(lv); done = false; acc = 0; bits = []; $('pop').hidden = true; meters(); }
+function reset() { g = E.start(lv, diff[me]); done = false; g.over = 0; acc = 0; bits = []; $('pop').hidden = true; meters(); }
 function fit() {
   if ($('game').hidden) return;
   cv.style.width = '0px'; cv.style.height = '0px';
   const s = $('stage').getBoundingClientRect(), w = Math.min(s.width - 12, (s.height - 4) * 4 / 3), d = Math.min(2, devicePixelRatio || 1);
   cv.style.width = w + 'px'; cv.style.height = w * .75 + 'px';
   const W = Math.round(w * d); if (cv.width !== W) { cv.width = W; cv.height = Math.round(W * .75); }
+  $('say').style.bottom = Math.max(4, (s.height - w * .75) / 2 + w * .75 * .012) + 'px';
 }
 function meters() {
-  const live = g.stroke ? g.strokeInk : 0, left = Math.max(0, g.inkLeft() - live), n = lv.max - g.shapes.length;
+  const live = g.stroke ? g.strokeInk : 0, left = Math.max(0, g.inkLeft() - live), n = g.level.max - g.shapes.length;
   $('left').textContent = `${n} ${n === 1 ? 'shape' : 'shapes'} left`;
-  $('inkbar').firstElementChild.style.width = left / lv.ink * 100 + '%';
+  $('inkbar').firstElementChild.style.width = left / g.level.ink * 100 + '%'; $('inkbar').lastElementChild.style.left = Math.max(0, 1 - lv.par[0] / g.level.ink) * 100 + '%';
   $('inkbar').title = `Ink used: ${(g.inkUsed + live).toFixed(1)}`;
 }
 function frame(t) {
@@ -227,23 +256,40 @@ function frame(t) {
   const dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t; acc += dt;
   while (acc >= E.STEP) { acc -= E.STEP; g.step(); if (g.state === 'won' || g.state === 'lost') { acc = 0; break; } }
   if (!done && g.state === 'won') { done = true; win(); }
-  if (!done && g.state === 'lost') { done = true; sfx.lose(); popup(`<h2>So close!</h2><p>Draw it a little differently and go again.</p><nav><button class="go" id="k1">Try again</button></nav>`); $('k1').onclick = reset; $('k1').focus(); }
+  if (!done && g.state === 'lost') { done = true; miss('Not yet!', g.why); }
+  if (!done && g.state === 'run' && !g.canDraw() && !g.stroke && !g.held) { if (g.still() || (g.over += dt) > 14) { done = true; miss('Not solved yet', g.shapes.length < g.level.max ? 'You are out of ink and everything has stopped.' : 'You are out of shapes and everything has stopped.'); } }
   A.draw(cv, g, t / 1000, bits, dt);
+  const first = lv.n === 1 && !prog[me][1] && !g.shapes.length && !(tries[me + 1] > 1);
+  if (g.state === 'ready' && !g.stroke && !hinted) A.coach(cv, lv, t / 1000);
+  if (hinted && !done) A.guide(cv, GUIDES[lv.n].slice(g.shapes.length));
+  else if (first && !g.stroke && g.state === 'ready') A.finger(cv, GUIDES[1], t / 1000);
+  const left = g.level.max - g.shapes.length, need = g.level.prep - g.shapes.length, k = left === 1 ? 'shape' : 'shapes';
+  const msg = done ? '' : g.stroke ? 'Lift your finger to drop it' : g.state === 'ready' ? (g.shapes.length ? `Draw ${need} more to start` : first ? 'Draw with your finger, like this' : need > 1 ? `Draw ${need} shapes to start` : 'Draw a shape to start')
+    : g.held > 0 && g.level.hold > .5 ? 'That works! Keep it there' : g.canDraw() ? `You can draw ${left} more ${k}` : 'Watch what happens…';
+  if (msg !== said) { said = msg; $('say').textContent = msg; $('say').hidden = !msg; }
 }
+function miss(title, why) {
+  g.stroke = null; pid = null; sfx.lose(); const key = me + lv.n, n = tries[key] = (tries[key] || 0) + 1, d = diff[me];
+  const help = n >= 2 && d > 1 ? `<button class="alt" id="k2">Try it on ${DIFF[d - 1][0]}</button>` : d < 3 && !hinted ? '<button class="alt" id="k3">Show a hint</button>' : '';
+  popup(`<h2>${title}</h2><p>${why}</p><p><b>Goal:</b> ${esc($('goal').textContent.slice(6))}</p><nav><button class="go" id="k1">Try again</button>${help}</nav>`);
+  $('k1').onclick = reset; $('k1').focus({ preventScroll: true });
+  if ($('k2')) $('k2').onclick = () => { setDiff(d - 1); play(lv.n); };
+  if ($('k3')) $('k3').onclick = () => { reset(); hint(true); };
+}
+const hint = on => { $('hint').hidden = !on; hinted = on && diff[me] === 1; fit(); };
 const popup = h => { $('pop').innerHTML = `<div role="dialog" aria-live="polite">${h}</div>`; $('pop').hidden = false; };
 function win() {
   g.stroke = null; const p = prog[me], first = !p[lv.n], ink = +g.inkUsed.toFixed(1), time = +g.t.toFixed(1);
   const okI = ink <= lv.par[0], okT = time <= lv.par[1], st = 1 + okI + okT;
-  p[lv.n] = merge({ [lv.n]: { stars: st, ink, time } }, { [lv.n]: p[lv.n] })[lv.n]; save(me); sfx.win();
+  p[lv.n] = merge({ [lv.n]: { stars: st, ink, time, d: diff[me] } }, { [lv.n]: p[lv.n] })[lv.n]; save(me); sfx.win();
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) bits = A.confetti();
   const all = first && solved(me) === 20, nm = esc(PL.find(q => q.id === me).name);
-  popup(`<h2>${all ? nm + ' solved all 20!' : 'Solved!'}</h2><div class="big">${first ? '+' + money(lv.cents) : 'Again!'}</div><div class="stars" aria-label="${st} of 3 stars">${starTxt(st)}</div><p>Ink ${ink} (star at ${lv.par[0]}), time ${time} s (star at ${lv.par[1]})<br><b>${nm} has ${money(earned(me))}</b>${first ? '' : ', this level already paid'}</p><nav>${lv.n < 20 ? '<button class="go" id="k1">Next level</button>' : '<button class="go" id="k1">Back to map</button>'}<button class="alt" id="k2">Replay</button></nav>`);
+  popup(`<h2>${all ? nm + ' solved all 20!' : 'Solved!'}</h2><p>${DIFF[diff[me]][0]}</p><div class="big">${first ? '+' + money(lv.cents) : 'Again!'}</div><div class="stars" aria-label="${st} of 3 stars">${starTxt(st)}</div><p>Ink ${ink} (star at ${lv.par[0]}), time ${time} s (star at ${lv.par[1]})<br><b>${nm} has ${money(earned(me))}</b>${first ? '' : ', this level already paid'}</p><nav>${lv.n < 20 ? '<button class="go" id="k1">Next level</button>' : '<button class="go" id="k1">Back to map</button>'}<button class="alt" id="k2">Replay</button></nav>`);
   $('k1').onclick = lv.n < 20 ? () => play(lv.n + 1) : toMap; $('k2').onclick = reset; $('k1').focus({ preventScroll: true });
 }
 function toMap() { cancelAnimationFrame(raf); $('game').hidden = true; $('home').hidden = false; home(); pano(); scrollTo(0, 0); }
 
 const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * E.W, E.H - (e.clientY - r.top) / r.height * E.H]; };
-let pid = null;
 cv.addEventListener('pointerdown', e => {
   if (pid !== null || done) return; e.preventDefault();
   if (g.begin(...at(e))) { pid = e.pointerId; cv.setPointerCapture(pid); } else A.nope(at(e));
@@ -251,12 +297,13 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const c = e.getCoalescedEvents?.() || []; for (const q of c.length ? c : [e]) g.extend(...at(q)); meters(); });
 const lift = e => { if (e.pointerId !== pid) return; pid = null; if (!done && g.stroke && g.end()) sfx.pop(); meters(); };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
-$('nickx').onclick = () => $('nick').close(); $('back').onclick = toMap; $('re').onclick = reset; $('hintb').onclick = () => { $('hint').hidden = !$('hint').hidden; fit(); };
+$('nickx').onclick = () => $('nick').close(); $('back').onclick = toMap; $('re').onclick = reset; $('hintb').onclick = () => hint($('hint').hidden);
+$('howb').onclick = () => $('how').showModal(); $('howx').onclick = () => $('how').close(); $('how').addEventListener('close', () => ls.set('ccl-how', 1));
 $('snd').onclick = () => { sound = !sound; ls.set('ccl-snd', sound); sndTxt(); sfx.pop(); };
 addEventListener('keydown', e => { if ($('game').hidden) return; if (e.key === 'r' && !e.metaKey && !e.ctrlKey) reset(); if (e.key === 'Escape') toMap(); });
 const ro = new ResizeObserver(() => { fit(); pano(); }); ro.observe(document.body); ro.observe($('stage'));
 
-const boot = d => { sndTxt(); if (d?.me) me = d.me; home(); pano(); if (d?.n) play(d.n); connect(); };
+const boot = d => { sndTxt(); if (d?.me) me = d.me; home(); pano(); if (d?.n) play(d.n); else if (!ls.get('ccl-how')) $('how').showModal(); connect(); };
 window.claude?.hot?.snapshot?.(() => ({ me, n: $('game').hidden ? 0 : lv.n }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
 }

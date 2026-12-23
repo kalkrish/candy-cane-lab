@@ -154,7 +154,7 @@ const Art = (E) => {
     gate: () => { for (const x of [13.1, 15.5]) { c.fillStyle = '#a93f4d'; c.fillRect(x - .16, H - 4.3, .32, 3.3); } rr(12.8, H - 4.75, 3, .5, .1, '#a93f4d'); for (let i = 0; i <= 10; i++) { const x = 13.1 + i * .24, y = H - 4.15 + Math.sin(i / 10 * Math.PI) * .55; ci(x, y, .15, i % 2 ? '#ff9d2e' : '#ffd45e'); } },
     station: () => { const y = H - 3.75; for (const x of [12.9, 15.5]) { c.fillStyle = '#40395f'; c.fillRect(x - .08, y - 2.7, .16, 2.7); } c.beginPath(); c.moveTo(12.3, y - 2.6); c.quadraticCurveTo(14.2, y - 3.5, 16, y - 2.6); c.closePath(); F('#a5405a'); ln([[12.5, y - 2.72], [14.2, y - 3.1], [15.9, y - 2.72]], '#fff', .12); rr(13.5, y - 2.4, 1.4, .5, .06, '#fff'); c.fillStyle = '#2456b8'; c.font = '800 .36px sans-serif'; c.textAlign = 'center'; c.fillText('東京', 14.2, y - 2.02); },
     village: () => { for (const [x, s, f] of [[12.7, .9, '#a5405a'], [14.8, 1.1, '#40395f']]) at(x, H - 1, s, () => { c.fillStyle = '#f4dcc0'; c.fillRect(-.8, -1.1, 1.6, 1.1); pg([[-1.15, -1.05], [0, -2.1], [1.15, -1.05]], f); ln([[-1.1, -1.1], [0, -2.12], [1.1, -1.1]], '#fff', .14); rr(-.5, -.8, .4, .4, .03, '#ffd45e'); rr(.1, -.85, .45, .85, .03, '#8a5636'); }); },
-    chimney: () => { const y = H - 3.8; c.fillStyle = '#a14a3c'; c.fillRect(13.4, y - 1.9, 1.2, 1.9); for (let i = 0; i < 5; i++) ln([[13.4, y - .35 - i * .36], [14.6, y - .35 - i * .36]], '#7d3429', .04); snowTop(13.25, y - 2.05, 1.5, .16); star(14, y - 2.8, .38, '#ffd45e'); },
+    chimney: () => { const y = H - 3.8; c.save(); c.translate(-1, 0); c.fillStyle = '#a14a3c'; c.fillRect(13.4, y - 1.9, 1.2, 1.9); for (let i = 0; i < 5; i++) ln([[13.4, y - .35 - i * .36], [14.6, y - .35 - i * .36]], '#7d3429', .04); snowTop(13.25, y - 2.05, 1.5, .16); star(14, y - 2.8, .38, '#ffd45e'); c.restore(); },
   };
 
   /* ---------- one frame ---------- */
@@ -200,6 +200,31 @@ const Art = (E) => {
     if (bits.length) { for (const b of bits) { b.vy += 9 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.fillStyle = b.f; c.fillRect(-.12, -.06, .24, .12); c.restore(); } if (bits.every(b => b.y > H + 1)) bits.length = 0; }
   }
   const confetti = () => Array.from({ length: 90 }, () => ({ x: 8, y: 7, vx: (Math.random() - .5) * 13, vy: -5 - Math.random() * 8, a: 0, w: (Math.random() - .5) * 14, f: ['#d92b3a', '#fff', '#ffd45e', '#3fb58f'][Math.random() * 4 | 0] }));
+  /* ---------- coaching: what to use, where it goes, how to draw ---------- */
+  const pill = (x, y, text, bg, fg) => {
+    c.font = '800 .56px "Baloo 2",sans-serif'; c.textAlign = 'center'; const w = c.measureText(text).width + .6; x = Math.max(w / 2 + .15, Math.min(W - w / 2 - .15, x));
+    rr(x - w / 2 - .05, y - .5, w + .1, .96, .48, 'rgba(8,38,40,.85)'); rr(x - w / 2, y - .45, w, .86, .43, bg); c.fillStyle = fg; c.fillText(text, x, y + .17);
+  };
+  function coach(cv, L, t) {
+    c = cv.getContext('2d'); const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0); if (still) t = 0;
+    const m = L.show.map(([x, y, q, text]) => ({ x, y: H - y, q, text })), to = m[1];
+    const p = 1 + Math.sin(t * 4) * .06;
+    m.forEach((a, i) => { c.setLineDash([]); ci(a.x, a.y, a.q * p); S('rgba(8,38,40,.7)', .2); ci(a.x, a.y, a.q * p); S(i === 1 ? '#7dffb8' : '#ffd45e', .11); });
+    for (const a of m) if (a !== to && to) { // arrow from each thing to where it goes
+      const dx = to.x - a.x, dy = to.y - a.y, l = Math.hypot(dx, dy); if (l < a.q + to.q + .8) continue;
+      const ux = dx / l, uy = dy / l, x0 = a.x + ux * (a.q + .2), y0 = a.y + uy * (a.q + .2), x1 = to.x - ux * (to.q + .25), y1 = to.y - uy * (to.q + .25), mx = (x0 + x1) / 2, my = Math.max(.6, (y0 + y1) / 2 - Math.min(1.6, l * .16));
+      for (const [col, w] of [['rgba(8,38,40,.7)', .24], ['#fff', .13]]) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.setLineDash([.34, .3]); c.lineDashOffset = -t * 1.2; c.lineCap = 'round'; S(col, w); }
+      c.setLineDash([]); const h = Math.atan2(y1 - my, x1 - mx); c.save(); c.translate(x1, y1); c.rotate(h); pg([[.35, 0], [-.3, -.36], [-.3, .36]], '#fff'); S('rgba(8,38,40,.7)', .06); c.restore();
+    }
+    const used = []; m.forEach((a, i) => { let y = a.y - a.q - .72; if (y < .7) y = a.y + a.q + .75; while (used.some(u => Math.abs(u[1] - y) < 1 && Math.abs(u[0] - a.x) < 5.2)) y += y < H / 2 ? 1.05 : -1.05; used.push([a.x, y]); pill(a.x, y, a.text, i === 1 ? '#7dffb8' : '#ffd45e', '#0b2324'); });
+  }
+  const dots = (pts, a = 1) => { c.lineCap = c.lineJoin = 'round'; for (const [col, w] of [['rgba(8,38,40,.75)', .3], ['#7dffb8', .17]]) { c.globalAlpha = a; c.beginPath(); pts.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[0], H - q[1])); c.setLineDash([.02, .36]); S(col, w); } c.setLineDash([]); c.globalAlpha = 1; };
+  function guide(cv, st) { c = cv.getContext('2d'); const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0); st.forEach((p, i) => { dots(p); if (st.length > 1) { const [x, y] = p[0]; ci(x, H - y, .36, '#0b2324'); ci(x, H - y, .3, '#7dffb8'); c.fillStyle = '#0b2324'; c.font = '800 .46px sans-serif'; c.textAlign = 'center'; c.fillText(i + 1, x, H - y + .16); } }); }
+  function finger(cv, st, t) { // a hand that draws the first level's answer, over and over
+    c = cv.getContext('2d'); const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0);
+    const p = st[0], k = still ? 1 : Math.min(1, (t % 3) / 1.8), n = Math.max(1, Math.round(k * (p.length - 1))), [x, y] = p[n]; cane(p.slice(0, n + 1).map(q => [q[0], H - q[1]]));
+    c.save(); c.translate(x, H - y); c.rotate(-.35); c.beginPath(); c.roundRect(-.2, 0, .42, 1.3, .21); c.roundRect(-.28, .8, 1.35, 1.1, .35); F('#ffe2c2'); S('#0b2324', .07); c.beginPath(); c.roundRect(-.17, .1, .36, 1.2, .18); c.roundRect(-.22, .86, 1.23, .98, .3); F('#ffe2c2'); c.restore();
+  }
   const nope = ([x, y]) => { no = { x, y: H - y, t: .5 }; };
-  return { pano, draw, confetti, nope };
+  return { pano, draw, confetti, nope, coach, guide, finger };
 };

@@ -20,9 +20,9 @@ const S={
 16:[[[2.9,3],[3.5,11],[3.2,11],[2.7,6]]],
 17:[scrib(5.3,10.8,.4,3)],
 18:[[[7.05,5.3],[7.05,6.1],[6.1,6.1],[6.1,4],[5.7,4],[5.7,6.3],[5.3,6.3],[5.3,4]]],
-19:[[[5.45,4.05],[10.55,3.8]],scrib(.75,6.9,.45,4)],
+19:[[[5.45,4.2],[10.55,4]],scrib(.6,7,.5,5)],
 20:[[[1.3,7.85],[5.7,5.1]],[[14.7,7.85],[10.3,5.1]],scrib(7.65,10.6,.3,3)]};
-function play(n,strokes,log){const g=E.start(E.levels[n-1]);
+function play(n,strokes,log,d=2){const g=E.start(E.levels[n-1],d);
  for(const s of strokes){if(!g.begin(...s[0])){if(log)log.push('BLOCKED '+s[0]);return g}
   for(let i=1;i<s.length;i++)g.extend(...s[i]);const e=g.stroke[g.stroke.length-1],w=s[s.length-1];if(log&&Math.hypot(e[0]-w[0],e[1]-w[1])>.12)log.push('clipped at '+e.map(v=>v.toFixed(1)));g.end()}
  while(g.t<20&&g.state==='run')g.step();return g}
@@ -35,3 +35,11 @@ for(const l of E.levels){const log=[],g=play(l.n,S[l.n],log);let wins=0;
   if(play(l.n,st).state==='won')wins++}
  const pos=g.state=='won'?'':Object.keys(g.b).filter(k=>g.b[k].isDynamic()).map(k=>k+':'+g.x(k).toFixed(1)+','+g.y(k).toFixed(1)+'@'+g.tilt(k).toFixed(0)).join(' ');
  console.log(l.n,g.state,g.t.toFixed(1),'ink',g.inkUsed.toFixed(1)+'/'+l.ink,'par',l.par.join('/'),N?'rand '+(100*wins/N).toFixed(0)+'%':'',log.join(';'),pos)}}
+
+/* every level must be solvable on Easy, Medium and Hard, both with the test solution and with the Easy guide line */
+if (require.main === module) {
+  const GUIDES = new Function(require('fs').readFileSync(__dirname + '/../guides.js', 'utf8') + ';return GUIDES')();
+  let bad = 0;
+  for (const l of E.levels) for (const d of [1, 2, 3]) for (const q of [S[l.n], GUIDES[l.n]]) if (play(l.n, q, null, d).state !== 'won') { bad++; console.log('NOT SOLVED: level', l.n, 'setting', d); }
+  console.log(bad ? bad + ' problems' : 'All 20 levels solved on Easy, Medium and Hard');
+}
